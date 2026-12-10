@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOLD-S — AI wall-mold detection</title>
+<meta name="description" content="MOLD-S mengubah foto dinding menjadi laporan area jamur: kotak bernomor, keyakinan, luas, dan langkah penanganan.">
+<meta property="og:title" content="MOLD-S — AI wall-mold detection">
+<meta property="og:description" content="Flutter + YOLOv8s. Dari satu foto dinding menjadi laporan area jamur.">
+<meta property="og:image" content="cover-card.jpg">
+<style>
+  :root{
+    --paper:#F2EEE4; --card:#FBF8F0; --ink:#1F2721; --muted:#6F7168;
+    --line:#D6CEBE; --line2:#E7E0D2; --pine:#2C5545; --clay:#B4472F;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --sans:"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--sans)}
+  a{color:var(--pine);text-decoration:none;border-bottom:1px solid rgba(44,85,69,.3)}
+  a:hover{border-bottom-color:var(--pine)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  header{border-bottom:1px solid var(--line);padding:18px 0}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .brand{display:flex;align-items:center;gap:9px;font:600 12px/1 var(--sans);letter-spacing:.24em}
+  .mark{width:15px;height:15px;border:2px solid var(--pine);display:grid;place-items:center}
+  .mark i{width:5px;height:5px;background:var(--pine);display:block}
+  .top nav{display:flex;gap:18px;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:start;padding:64px 0 54px}
+  .kicker{font:600 9px/1.4 var(--mono);letter-spacing:.16em;color:var(--clay);margin:0 0 14px;text-transform:uppercase}
+  h1{font-size:76px;line-height:.94;letter-spacing:-.055em;margin:0 0 18px;font-weight:600}
+  .lede{font-size:20px;line-height:1.35;margin:0 0 20px;color:var(--ink)}
+  .summary{font-size:15px;line-height:1.65;color:var(--muted);max-width:48ch;margin:0 0 22px}
+  .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid var(--line);padding-top:16px}
+  .meta dt{font:600 8px/1.4 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:0 0 4px}
+  .meta dd{margin:0;font-size:12px;line-height:1.4}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid var(--pine);
+       border-radius:6px;font:600 11px/1 var(--sans);background:var(--pine);color:#F7F3E9;border-bottom:0}
+  .btn.ghost{background:transparent;color:var(--pine)}
+  figure{margin:0}
+  .hero figure img{width:100%;display:block;border:1px solid var(--line);border-radius:8px}
+  figcaption{font:400 9px/1.5 var(--mono);letter-spacing:.04em;color:var(--muted);margin-top:8px}
+  section{padding:46px 0;border-top:1px solid var(--line)}
+  .grid2{display:grid;grid-template-columns:220px 1fr;gap:40px;align-items:start}
+  h2{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--pine)}
+  .body p{margin:0 0 16px;font-size:15.5px;line-height:1.72;max-width:70ch}
+  .body p:last-child{margin-bottom:0}
+  .body strong{font-weight:600}
+  ul.work{margin:0;padding:0;list-style:none;max-width:72ch}
+  ul.work li{position:relative;padding:9px 0 9px 20px;border-bottom:1px solid var(--line2);font-size:14px;line-height:1.55}
+  ul.work li:before{content:"—";position:absolute;left:0;color:var(--clay)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1px solid var(--line);border-radius:4px;padding:6px 9px;font:400 10px/1 var(--mono);color:var(--muted)}
+  .banner img{width:100%;display:block;border:1px solid var(--line);border-radius:8px}
+  .screens{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .screens figure{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+  .screens img{width:100%;display:block;border-radius:4px}
+  .note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;
+        font-size:13px;line-height:1.65;color:var(--muted);max-width:78ch}
+  .note strong{color:var(--ink)}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;display:flex;justify-content:space-between;gap:18px;
+         flex-wrap:wrap;font:400 9.5px/1.5 var(--mono);color:var(--muted)}
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;gap:28px;padding:36px 0}
+    h1{font-size:54px}.grid2{grid-template-columns:1fr;gap:14px}
+    .meta{grid-template-columns:1fr 1fr}.screens{grid-template-columns:1fr}
+    .wrap{padding:0 20px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <div class="brand"><span class="mark"><i></i></span>MOLD-S</div>
+    <nav>
+      <a href="https://github.com/Abimmmm/mold-s">Repo</a>
+      <a href="https://abimmmm.github.io/mold-s/">Demo</a>
+      <a href="https://abimmustawa.freedev.app/">abim.dev</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <p class="kicker">Studi kasus / 2026</p>
+      <h1>MOLD-S</h1>
+      <p class="lede">AI wall-mold detection / mobile app</p>
+      <p class="summary">MOLD-S mengubah foto dinding menjadi laporan area jamur:
+        kotak bernomor, keyakinan tiap area, luas permukaan, dan langkah
+        penanganan singkat.</p>
+      <dl class="meta">
+        <div><dt>Peran</dt><dd>AI/ML &amp; Mobile Developer</dd></div>
+        <div><dt>Waktu</dt><dd>2026 — berjalan</dd></div>
+        <div><dt>Kategori</dt><dd>AI / ML, Mobile</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="btn" href="https://abimmmm.github.io/mold-s/">Buka demo</a>
+        <a class="btn ghost" href="https://github.com/Abimmmm/mold-s">Lihat source</a>
+      </div>
+    </div>
+    <figure>
+      <img src="cover-card.jpg" alt="Kartu portofolio MOLD-S: foto dinding dengan tiga kotak area jamur.">
+      <figcaption>Kartu 4:3 untuk grid Work — bukan tiga ponsel.</figcaption>
+    </figure>
+  </div>
+
+  <section>
+    <div class="grid2">
+      <h2>Tentang proyek</h2>
+      <div class="body">
+        <p>Jamur dinding jarang terlihat sebagai masalah sampai bercaknya melebar.
+          Pemeriksaan manual bergantung pada siapa yang melihat, dari sudut mana,
+          dan dengan cahaya seperti apa — sulit dibandingkan antarwaktu. MOLD-S
+          membuat pemeriksaan pertama bisa diulang: satu foto, area yang ditandai,
+          dan catatan yang bisa dibuka lagi.</p>
+        <p>Untuk skripsi, saya membandingkan <strong>YOLOv8s</strong> dan
+          <strong>Faster R-CNN ResNet-50-FPN</strong> pada dataset AV-molds
+          (1.145 citra, satu kelas <span style="font-family:var(--mono);font-size:.9em">mold</span>)
+          dengan COCOeval yang sama. Setelah duplikat dibuang, tersisa 1.066 citra;
+          split 70/20/10 dibekukan. Faster R-CNN lebih tinggi mAP@0,5
+          (0,207 vs 0,173) dan recall, tetapi YOLOv8s <strong>5,5× lebih cepat</strong>
+          (12,7 vs 69,5 ms per citra di T4) dan precision/F1 lebih tinggi pada
+          ambang 0,25. Dengan tiga seed, selisih mAP belum signifikan (p = 0,15) —
+          aplikasi memakai YOLOv8s untuk kecepatan, bukan karena mengklaim akurasi
+          tertinggi.</p>
+        <p>Antarmuka Flutter memakai bahasa lembar survei: kertas hangat, hijau
+          pinus untuk aksi, terakota untuk temuan, label monospace, tabel area,
+          dan meter keyakinan. Tujuannya satu: bisa dibaca sambil berdiri di depan
+          dinding.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid2">
+      <h2>Yang saya kerjakan</h2>
+      <ul class="work">
+        <li>Membersihkan dataset: satu kelas <span style="font-family:var(--mono);font-size:.9em">mold</span>, dedup dHash, split berkelompok 70/20/10, ekspor YOLO + COCO.</li>
+        <li>Melatih dan membandingkan YOLOv8s vs Faster R-CNN (3 seed, 640 px, COCOeval yang sama).</li>
+        <li>Membangun endpoint deteksi Python dan klien HTTP di Flutter.</li>
+        <li>Mendesain tujuh layar: ringkasan, pindai, analisis, laporan, tindakan, riwayat, tentang.</li>
+        <li>Menyiapkan dua komposisi portofolio: kartu 4:3 dan hero 16:9.</li>
+        <li>Menguji: <span style="font-family:var(--mono);font-size:.9em">flutter analyze</span> bersih, widget test lulus, build web, tangkapan layar 390 px.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid2">
+      <h2>Teknologi</h2>
+      <div class="chips">
+        <span class="chip">Flutter</span><span class="chip">Dart</span>
+        <span class="chip">Python</span><span class="chip">YOLOv8s</span>
+        <span class="chip">Faster R-CNN</span><span class="chip">COCOeval</span>
+        <span class="chip">HTTP</span><span class="chip">image_picker</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid2">
+      <h2>Hero halaman</h2>
+      <figure class="banner">
+        <img src="cover.jpg" alt="Hero MOLD-S: foto dinding beranotasi dengan satu ponsel menampilkan laporan.">
+        <figcaption>Versi 16:9 untuk halaman proyek — foto bukti + satu ponsel, bukan barisan tiga ponsel.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid2">
+      <h2>Layar</h2>
+      <div class="screens">
+        <figure><img src="screens/01-home.png" alt="Beranda MOLD-S"><figcaption>Beranda — ringkasan, panel pindai, statistik, pemeriksaan terakhir.</figcaption></figure>
+        <figure><img src="screens/02-result.png" alt="Laporan MOLD-S"><figcaption>Laporan — kotak bernomor, meter keyakinan, tabel area.</figcaption></figure>
+        <figure><img src="screens/03-treatment.png" alt="Tindakan MOLD-S"><figcaption>Tindakan — protokol tiga langkah: bersihkan, keringkan, pantau.</figcaption></figure>
+        <figure><img src="screens/04-history.png" alt="Riwayat MOLD-S"><figcaption>Riwayat — arsip laporan dengan filter temuan.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid2">
+      <h2>Catatan</h2>
+      <div class="note">
+        <strong>Prototipe.</strong> Kotak pada layar contoh berasal dari anotasi
+        data uji AV-molds, bukan prediksi model terlatih. Deteksi sungguhan
+        memerlukan bobot YOLO di <span style="font-family:var(--mono);font-size:.9em">server/weights/best.pt</span>.
+        Bukan diagnosis medis atau jaminan kondisi bangunan.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <span>MOLD-S / 2026 — Abim Mustawa</span>
+  <span>Politeknik Negeri Malang</span>
+</footer>
+
+</body>
+</html>

@@ -1,6 +1,9 @@
 # Aset portofolio MOLD-S
 
-Dua komposisi, sengaja berbeda isi supaya tidak mengulang pola 3 ponsel
+`index.html` adalah versi halaman lengkap: judul, cerita, daftar kerja,
+teknologi, dua sampul, empat layar, dan catatan. Buka langsung di browser.
+
+Dua komposisi gambar, sengaja berbeda isi supaya tidak mengulang pola 3 ponsel
 seperti proyek Sera-Z.
 
 | Versi | File | Ukuran | Dipakai untuk |
