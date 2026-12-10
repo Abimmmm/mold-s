@@ -29,7 +29,7 @@ dan riwayat.
 ## Links
 
 - Source: https://github.com/Abimmmm/mold-s
-- Demo build: _(tambahkan URL hosting bila tersedia)_
+- Demo: https://abimmmm.github.io/mold-s/
 
 ## Screens
 

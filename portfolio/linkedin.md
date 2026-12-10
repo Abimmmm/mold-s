@@ -26,7 +26,8 @@ Flutter · Dart · Python · Computer Vision · YOLOv8 · Data Pipeline
 
 ## Tautan
 
-https://github.com/Abimmmm/mold-s
+- Repo: https://github.com/Abimmmm/mold-s
+- Demo: https://abimmmm.github.io/mold-s/
 
 ## Gambar
 

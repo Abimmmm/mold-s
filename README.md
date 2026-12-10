@@ -6,6 +6,9 @@ a short treatment guide.
 
 ![MOLD-S cover](portfolio/cover.png)
 
+**Live demo:** https://abimmmm.github.io/mold-s/  
+(Sample data; no server needed.)
+
 ## Why
 
 Mould is easy to ignore until it spreads. Inspecting a wall means judging
