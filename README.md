@@ -4,7 +4,7 @@
 wall into a list of suspected mould areas, with confidence, surface share, and
 a short treatment guide.
 
-![MOLD-S cover](portfolio/cover.png)
+![MOLD-S cover](portfolio/cover.jpg)
 
 **Live demo:** https://abimmmm.github.io/mold-s/  
 (Sample data; no server needed.)

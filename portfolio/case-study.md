@@ -2,7 +2,7 @@
 
 **AI wall-mold detection / mobile app / 2026**
 
-![MOLD-S](cover.png)
+![MOLD-S](cover.jpg)
 
 ## Tentang proyek
 

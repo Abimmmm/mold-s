@@ -31,6 +31,7 @@ Flutter · Dart · Python · Computer Vision · YOLOv8 · Data Pipeline
 
 ## Gambar
 
-- Sampul: `portfolio/cover.png` (1600×900)
+- Kartu Work (4:3): `portfolio/cover-card.jpg` (1200×900)
+- Hero halaman (16:9): `portfolio/cover.jpg` (1600×900)
 - Layar: `screenshots/home.png`, `result.png`, `treatment.png`, `history.png`
   (780×1688, rasio 390×844 @2x)
