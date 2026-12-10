@@ -31,6 +31,13 @@ img { object-fit: cover; object-position: center; }
 
 Jangan pakai `cover.png` lama (tiga ponsel); file itu sudah diganti.
 
+## Kalau CMS hanya punya satu gambar
+
+Pakai **`cover-card.jpg`**. Kartu Work (rasio 1,335) akan pas tanpa potong;
+hero halaman (rasio 1,60) hanya memotong atas/bawah sekitar 75 px, dan semua
+teks penting sudah di dalam safe margin. Jangan pakai `cover.jpg` untuk kartu,
+karena sisi kiri/kanannya akan terpotong 25% dan judulnya hilang.
+
 ## Layar
 
 `screens/01-home.png`, `02-result.png`, `03-treatment.png`, `04-history.png`
