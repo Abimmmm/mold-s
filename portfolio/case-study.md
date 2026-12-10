@@ -4,7 +4,7 @@
 
 ![MOLD-S](cover.png)
 
-## The story behind it
+## Tentang proyek
 
 MOLD-S adalah aplikasi mobile untuk memindai jamur pada dinding dan mengubah
 foto menjadi daftar area yang perlu ditangani. Pengguna memotret satu bidang
@@ -14,9 +14,10 @@ penanganan singkat.
 
 Model deteksi berasal dari eksperimen skripsi yang membandingkan YOLOv8s dan
 Faster R-CNN pada dataset AV-molds (1.066 citra, satu kelas `mold`). Aplikasi
-Flutter mengirim foto ke server Python lokal dan menampilkan hasilnya. Antarmuka
-dirancang seperti lembar survei bangunan: monokrom, tipografi editorial, dan
-foto sebagai bukti utama.
+Flutter mengirim foto ke server Python lokal dan menampilkan hasilnya.
+Antarmuka memakai bahasa lembar survei: kertas hangat, hijau pinus untuk aksi,
+terakota untuk temuan, label monospace, dan tabel laporan. Foto tetap menjadi
+bukti utama.
 
 Saya mengerjakan pipeline data dan pembersihan dataset, perbandingan model,
 integrasi endpoint deteksi, desain antarmuka, serta pengujian alur pemindaian

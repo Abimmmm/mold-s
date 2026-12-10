@@ -31,7 +31,8 @@ Also included: capture, analysing, history, and an about screen.
 
 ## Features
 
-- Monochrome editorial UI, built for one-handed use on site.
+- Warm field-sheet UI: pine actions, clay findings, monospaced labels — built
+  for one-handed use on site.
 - Camera or gallery input (`image_picker`), with a demo sample for testing.
 - Result screen with numbered boxes, per-area confidence, total surface share,
   inference time, and model name.

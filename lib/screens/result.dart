@@ -37,7 +37,7 @@ class ResultScreen extends StatelessWidget {
       historyStore.value = [result, ...list];
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(exists ? 'Sudah ada di riwayat' : 'Hasil disimpan ke riwayat')),
+      SnackBar(content: Text(exists ? 'Sudah ada di laporan' : 'Laporan disimpan')),
     );
   }
 
@@ -58,22 +58,23 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shades = const [C.ink, Color(0xFF57534A), Color(0xFF928C7E), Color(0xFFC3BCAB)];
+    final shades = const [C.clay, Color(0xFFC9775F), Color(0xFFE1AE9C)];
     final total = result.areaPct == 0 ? 1.0 : result.areaPct;
+    final alert = result.count > 0;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 2, 22, 34),
+          padding: const EdgeInsets.fromLTRB(18, 2, 18, 30),
           children: [
-            PageHeader(
-              title: 'Hasil deteksi',
+            AppHeader(
+              title: 'Laporan',
               onBack: () => _back(context),
               actions: [
                 IconButton(
                   onPressed: () => _share(context),
-                  icon: const Icon(Icons.ios_share_rounded, size: 19),
+                  icon: const Icon(Icons.ios_share_rounded, size: 18),
                   tooltip: 'Bagikan',
                 ),
               ],
@@ -81,51 +82,63 @@ class ResultScreen extends StatelessWidget {
             const SizedBox(height: 4),
             AspectRatio(
               aspectRatio: 1,
-              child: ScanPhoto(result: result, radius: 18),
+              child: ScanPhoto(result: result, radius: 10),
             ),
-            const SizedBox(height: 13),
+            const SizedBox(height: 8),
             Row(
               children: [
-                const Tag('DINDING'),
-                const SizedBox(width: 9),
                 Text(
-                  formatDate(result.date),
-                  style: sans(9, w: FontWeight.w600, color: C.muted, ls: 1.2),
+                  'BERKAS 012  ·  ${formatDate(result.date)}  ·  '
+                  '${result.date.hour.toString().padLeft(2, '0')}.'
+                  '${result.date.minute.toString().padLeft(2, '0')}',
+                  style: mono(7.5, color: C.muted, ls: 0.4),
                 ),
                 const Spacer(),
-                if (result.sample)
-                  Text(
-                    'CONTOH KELUARAN',
-                    style: sans(8, w: FontWeight.w600, color: C.muted, ls: 1.1),
-                  ),
+                if (result.sample) const Tag('CONTOH'),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 17),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Expanded(
+                Text(
+                  '${result.count}',
+                  style: sans(42, w: FontWeight.w600, height: 0.9, ls: -2),
+                ),
+                const SizedBox(width: 7),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
-                    result.headline,
-                    style: sans(29, w: FontWeight.w600, height: 1.05, ls: -1.1),
+                    result.count == 0 ? 'area' : 'area terindikasi',
+                    style: sans(13, w: FontWeight.w500, color: C.muted),
                   ),
                 ),
-                const SizedBox(width: 8),
-                ConfidenceRing(value: result.confidence),
+                const Spacer(),
+                StatusChip(
+                  alert ? 'PERLU TINDAKAN' : 'BERSIH',
+                  alert: alert,
+                  empty: !alert,
+                ),
               ],
             ),
+            const SizedBox(height: 14),
+            Meter(
+              value: result.confidence,
+              label: 'KEYAKINAN RATA-RATA',
+              alert: alert,
+            ),
             if (result.sample) ...[
-              const SizedBox(height: 7),
+              const SizedBox(height: 10),
               Text(
-                'Kotak diambil dari anotasi data uji AV-molds, bukan prediksi model terlatih.',
-                style: sans(10, color: C.muted, height: 1.45),
+                'Kotak berasal dari anotasi data uji AV-molds, bukan prediksi model terlatih.',
+                style: sans(9.5, color: C.muted, height: 1.45),
               ),
             ],
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             Container(
               decoration: BoxDecoration(
                 color: C.card,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: C.line),
               ),
               child: Column(
@@ -134,10 +147,10 @@ class ResultScreen extends StatelessWidget {
                     children: [
                       Expanded(child: _cell('LUAS AREA', '${pct(result.areaPct)}%')),
                       const _CellDivider(),
-                      Expanded(child: _cell('JUMLAH AREA', '${result.count}')),
+                      Expanded(child: _cell('JUMLAH', '${result.count} area')),
                     ],
                   ),
-                  const Divider(height: 1, color: C.line),
+                  const Divider(height: 1, color: C.lineSoft),
                   Row(
                     children: [
                       Expanded(child: _cell('WAKTU', '${result.ms} ms')),
@@ -149,125 +162,149 @@ class ResultScreen extends StatelessWidget {
               ),
             ),
             if (result.count > 0) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               Row(
                 children: [
-                  Text('Sebaran area', style: sans(13.5, w: FontWeight.w600, ls: -0.2)),
+                  Text('Rincian area', style: sans(13, w: FontWeight.w600)),
                   const Spacer(),
                   Text(
                     '${pct(result.areaPct)}% dari foto',
-                    style: sans(9.5, color: C.muted),
+                    style: mono(8, color: C.muted),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  for (var i = 0; i < result.areas.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 2),
-                    Expanded(
-                      flex: math.max<int>(
-                        1,
-                        (result.areas[i].box.width *
-                                result.areas[i].box.height /
-                                total *
-                                100)
-                            .round(),
+              const SizedBox(height: 7),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < result.areas.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 2),
+                      Expanded(
+                        flex: math.max<int>(
+                          1,
+                          (result.areas[i].box.width *
+                                  result.areas[i].box.height /
+                                  total *
+                                  100)
+                              .round(),
+                        ),
+                        child: Container(height: 5, color: shades[i % shades.length]),
                       ),
-                      child: Container(height: 6, color: shades[i % shades.length]),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-              const SizedBox(height: 4),
-              for (var i = 0; i < result.areas.length; i++)
-                _AreaRow(index: i, area: result.areas[i], shade: shades[i % shades.length]),
-            ] else ...[
-              const SizedBox(height: 22),
+              const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
                   border: Border.all(color: C.line),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+                      decoration: const BoxDecoration(
+                        color: C.sand,
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(7)),
+                      ),
+                      child: Row(
+                        children: [
+                          SizedBox(width: 26, child: Text('NO', style: mono(7.5, w: FontWeight.w600))),
+                          Expanded(child: Text('KEYAKINAN', style: mono(7.5, w: FontWeight.w600))),
+                          SizedBox(
+                            width: 56,
+                            child: Text(
+                              'LUAS',
+                              textAlign: TextAlign.right,
+                              style: mono(7.5, w: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    for (var i = 0; i < result.areas.length; i++)
+                      _AreaRow(
+                        index: i,
+                        area: result.areas[i],
+                        shade: shades[i % shades.length],
+                        last: i == result.areas.length - 1,
+                      ),
+                  ],
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  border: Border.all(color: C.line),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   'Tidak ada area yang melewati ambang keyakinan. Coba foto lebih dekat atau dengan cahaya lebih terang.',
-                  style: sans(11.5, color: C.muted, height: 1.55),
+                  style: sans(10.5, color: C.muted, height: 1.5),
                 ),
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             Material(
               color: C.card,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(8),
               child: InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const TreatmentScreen()),
                 ),
                 child: Container(
-                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: C.line),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     children: [
+                      Container(width: 3, height: 62, color: C.clay),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'TINDAKAN',
-                              style: sans(8, w: FontWeight.w600, color: C.muted, ls: 1.4),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Bersihkan, keringkan, pantau.',
-                              style: sans(14, w: FontWeight.w600, ls: -0.3),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              'Tiga langkah singkat untuk area ini',
-                              style: sans(10.5, color: C.muted),
-                            ),
-                          ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('TINDAKAN', style: mono(7.5, w: FontWeight.w600, color: C.clay, ls: 0.8)),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Bersihkan, keringkan, pantau.',
+                                style: sans(13, w: FontWeight.w600, ls: -0.2),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: C.line),
-                        ),
-                        child: const Icon(Icons.arrow_forward_rounded, size: 16),
-                      ),
+                      const Icon(Icons.arrow_forward_rounded, size: 16, color: C.muted),
+                      const SizedBox(width: 12),
                     ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Text(
-              'Alat bantu, bukan diagnosis. Periksa manual sebelum perbaikan. '
-              'Hasil bergantung pada kualitas foto dan model.',
-              style: sans(10, color: C.muted, height: 1.5),
+              'Alat bantu, bukan diagnosis. Periksa manual sebelum perbaikan.',
+              style: sans(9.5, color: C.muted, height: 1.5),
             ),
-            const SizedBox(height: 20),
-            PillButton(
-              label: 'Simpan ke riwayat',
+            const SizedBox(height: 18),
+            ActionButton(
+              label: 'Simpan laporan',
               icon: Icons.bookmark_border_rounded,
               onTap: () => _save(context),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Center(
               child: TextButton(
                 onPressed: () => _again(context),
-                child: Text(
-                  'Pindai lagi',
-                  style: sans(12, w: FontWeight.w500, color: C.muted),
-                ),
+                child: Text('Pindai lagi', style: mono(9.5, w: FontWeight.w500, color: C.muted)),
               ),
             ),
           ],
@@ -278,13 +315,13 @@ class ResultScreen extends StatelessWidget {
 
   Widget _cell(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
+      padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: sans(8, w: FontWeight.w600, color: C.muted, ls: 1.2)),
-          const SizedBox(height: 4),
-          Text(value, style: sans(13.5, w: FontWeight.w600, ls: -0.2)),
+          Text(label, style: mono(7.5, w: FontWeight.w500, ls: 0.7)),
+          const SizedBox(height: 3),
+          Text(value, style: sans(12.5, w: FontWeight.w600, ls: -0.1)),
         ],
       ),
     );
@@ -295,27 +332,29 @@ class _CellDivider extends StatelessWidget {
   const _CellDivider();
 
   @override
-  Widget build(BuildContext context) => Container(width: 1, color: C.line);
+  Widget build(BuildContext context) => Container(width: 1, color: C.lineSoft);
 }
 
 class _AreaRow extends StatelessWidget {
   final int index;
   final Area area;
   final Color shade;
+  final bool last;
 
   const _AreaRow({
     required this.index,
     required this.area,
     required this.shade,
+    this.last = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final score = (area.score * 100).round();
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: C.line)),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+        border: last ? null : const Border(bottom: BorderSide(color: C.lineSoft)),
       ),
       child: Row(
         children: [
@@ -323,34 +362,40 @@ class _AreaRow extends StatelessWidget {
             width: 26,
             child: Text(
               '${index + 1}'.padLeft(2, '0'),
-              style: sans(9, w: FontWeight.w500, color: C.muted),
+              style: mono(8, color: C.muted),
             ),
           ),
-          Container(width: 6, height: 6, color: shade),
-          const SizedBox(width: 9),
           Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(2),
-              child: Container(
-                height: 2,
-                color: C.line,
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: (area.score).clamp(0.02, 1),
-                  child: Container(color: shade),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(2),
+                    child: Container(
+                      height: 3,
+                      color: C.lineSoft,
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: area.score.clamp(0.02, 1),
+                        child: Container(color: shade),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 7),
+                SizedBox(
+                  width: 30,
+                  child: Text('$score%', style: mono(8, w: FontWeight.w500, color: C.ink)),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 12),
-          Text('$score%', style: sans(10, w: FontWeight.w600)),
-          const SizedBox(width: 12),
           SizedBox(
-            width: 48,
+            width: 56,
             child: Text(
               '${pct(area.box.width * area.box.height)}%',
               textAlign: TextAlign.right,
-              style: sans(9.5, color: C.muted),
+              style: mono(8, color: C.muted),
             ),
           ),
         ],

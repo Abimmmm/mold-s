@@ -8,13 +8,6 @@ import 'history.dart';
 import 'result.dart';
 import 'scan.dart';
 
-const _grayscale = ColorFilter.matrix(<double>[
-  0.2126, 0.7152, 0.0722, 0, 0,
-  0.2126, 0.7152, 0.0722, 0, 0,
-  0.2126, 0.7152, 0.0722, 0, 0,
-  0, 0, 0, 1, 0,
-]);
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -26,8 +19,8 @@ class HomeScreen extends StatelessWidget {
         MaterialPageRoute(builder: (_) => const HistoryScreen()),
       );
 
-  void _result(BuildContext c) => Navigator.of(c).push(
-        MaterialPageRoute(builder: (_) => ResultScreen(result: demoMain)),
+  void _result(BuildContext c, ScanResult r) => Navigator.of(c).push(
+        MaterialPageRoute(builder: (_) => ResultScreen(result: r)),
       );
 
   @override
@@ -36,78 +29,131 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 6, 22, 28),
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
           children: [
-            Row(
-              children: [
-                const LogoMark(),
-                const Spacer(),
+            AppHeader(
+              brand: true,
+              actions: [
+                const StatusChip('DEMO', empty: true),
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AboutScreen()),
                   ),
                   child: Container(
-                    width: 36,
-                    height: 36,
+                    width: 32,
+                    height: 32,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(color: C.line),
                     ),
-                    child: Text('A', style: sans(12, w: FontWeight.w600)),
+                    child: Text('A', style: sans(11, w: FontWeight.w600)),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 18),
             Text(
-              'ABIM  ·  10 DES 2026',
-              style: sans(9.5, w: FontWeight.w600, color: C.muted, ls: 1.4),
+              'KAMIS · 10 DESEMBER 2026',
+              style: mono(8.5, w: FontWeight.w500, ls: 0.9),
             ),
-            const SizedBox(height: 10),
-            Text.rich(
-              TextSpan(
-                style: sans(35, w: FontWeight.w600, height: 1.03, ls: -1.5),
+            const SizedBox(height: 6),
+            Text(
+              'Ringkasan dinding',
+              style: sans(26, w: FontWeight.w600, ls: -0.9),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              '2 dari 3 dinding perlu tindakan.',
+              style: sans(12, color: C.muted),
+            ),
+            const SizedBox(height: 16),
+            _ScanPanel(
+              onScan: () => _scan(context),
+              onGallery: () => _scan(context),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Expanded(child: StatCell('12', 'PEMINDAIAN')),
+                const SizedBox(width: 8),
+                const Expanded(child: StatCell('38', 'AREA')),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Expanded(child: StatCell('3', 'DINDING')),
+                const SizedBox(width: 8),
+                const Expanded(child: StatCell('2', 'PERLU TINDAKAN', alert: true)),
+              ],
+            ),
+            const SizedBox(height: 22),
+            SectionHead(
+              title: 'Pemeriksaan terakhir',
+              action: 'Lihat semua',
+              onAction: () => _history(context),
+            ),
+            const SizedBox(height: 6),
+            Container(
+              decoration: BoxDecoration(
+                color: C.card,
+                border: Border.all(color: C.line),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
                 children: [
-                  const TextSpan(text: 'Siap memeriksa\n'),
-                  TextSpan(text: 'dinding', style: serif(39, height: 0.92)),
-                  const TextSpan(text: ' hari ini?'),
+                  _ScanRow(
+                    result: demoMain,
+                    status: 'PERLU TINDAKAN',
+                    alert: true,
+                    onTap: () => _result(context, demoMain),
+                  ),
+                  const Divider(height: 1, color: C.lineSoft),
+                  _ScanRow(
+                    result: demoSecond,
+                    status: 'PERLU TINDAKAN',
+                    alert: true,
+                    onTap: () => _result(context, demoSecond),
+                  ),
+                  const Divider(height: 1, color: C.lineSoft),
+                  _ScanRow(
+                    result: demoCorner,
+                    status: 'DIPANTAU',
+                    alert: false,
+                    onTap: () => _result(context, demoCorner),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 22),
-            _HeroCard(onScan: () => _scan(context), onGallery: () => _scan(context)),
-            const SizedBox(height: 30),
-            SectionHead(
-              title: 'Lembar',
-              accent: 'saya',
-              action: 'Lihat semua',
-              onAction: () => _history(context),
+            const SectionHead(title: 'Panduan singkat'),
+            const SizedBox(height: 6),
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: C.line),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < tips.length; i++) ...[
+                    _GuideRow(tip: tips[i]),
+                    if (i < tips.length - 1)
+                      const Divider(height: 1, color: C.lineSoft),
+                  ],
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            const _StatsRow(),
-            const SizedBox(height: 28),
-            SectionHead(
-              title: 'Pemeriksaan',
-              accent: 'terakhir',
-              action: 'Buka',
-              onAction: () => _result(context),
-            ),
-            const SizedBox(height: 12),
-            _LastScanCard(onTap: () => _result(context)),
-            const SizedBox(height: 30),
-            SectionHead(title: 'Cara', accent: 'memindai'),
-            const SizedBox(height: 4),
-            for (final tip in tips) _TipRow(tip: tip),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             Text(
               'Alat bantu pemeriksaan. Bukan diagnosis medis atau jaminan kondisi bangunan.',
-              style: sans(10.5, color: C.muted, height: 1.5),
+              style: sans(10, color: C.muted, height: 1.5),
             ),
           ],
         ),
       ),
-      bottomNavigationBar: MoldBottomNav(
+      bottomNavigationBar: BottomNav(
         index: 0,
         onHome: () {},
         onScan: () => _scan(context),
@@ -117,82 +163,157 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HeroCard extends StatelessWidget {
+class _ScanPanel extends StatelessWidget {
   final VoidCallback onScan;
   final VoidCallback onGallery;
 
-  const _HeroCard({required this.onScan, required this.onGallery});
+  const _ScanPanel({required this.onScan, required this.onGallery});
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: 336,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColorFiltered(
-              colorFilter: _grayscale,
-              child: Image.asset('assets/images/hero.jpg', fit: BoxFit.cover),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.05),
-                    Colors.black.withValues(alpha: 0.72),
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: C.card,
+        border: Border.all(color: C.line),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'PEMINDAIAN BARU',
+                      style: mono(8, w: FontWeight.w600, color: C.clay, ls: 1),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Periksa satu bidang dinding.',
+                      style: sans(16, w: FontWeight.w600, height: 1.2, ls: -0.4),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Foto tegak lurus, jarak ± 1 m, cahaya cukup.',
+                      style: sans(10.5, color: C.muted, height: 1.45),
+                    ),
                   ],
-                  stops: const [0.35, 1],
                 ),
               ),
-            ),
-            Positioned(
-              left: 14,
-              top: 14,
-              child: Tag(
-                'CONTOH PEMINDAIAN',
-                bg: Colors.black.withValues(alpha: 0.55),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 84,
+                height: 84,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset('assets/images/scan_main.jpg', fit: BoxFit.cover),
+                      const CustomPaint(painter: _CornerPainter()),
+                    ],
+                  ),
+                ),
               ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          ActionButton(
+            label: 'Mulai pindai',
+            icon: Icons.photo_camera_outlined,
+            onTap: onScan,
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: TextButton.icon(
+              onPressed: onGallery,
+              icon: const Icon(Icons.image_outlined, size: 14, color: C.muted),
+              label: Text('Galeri', style: mono(8.5, w: FontWeight.w500, color: C.muted)),
             ),
-            Positioned(
-              left: 18,
-              right: 18,
-              bottom: 18,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CornerPainter extends CustomPainter {
+  const _CornerPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = C.onPine.withValues(alpha: 0.9)
+      ..strokeWidth = 1.4;
+    const inset = 8.0;
+    const len = 11.0;
+    for (final c in [
+      [Offset(inset, inset), const Offset(1, 1)],
+      [Offset(size.width - inset, inset), const Offset(-1, 1)],
+      [Offset(inset, size.height - inset), const Offset(1, -1)],
+      [Offset(size.width - inset, size.height - inset), const Offset(-1, -1)],
+    ]) {
+      final o = c[0];
+      final d = c[1];
+      canvas.drawLine(o, Offset(o.dx + d.dx * len, o.dy), p);
+      canvas.drawLine(o, Offset(o.dx, o.dy + d.dy * len), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _ScanRow extends StatelessWidget {
+  final ScanResult result;
+  final String status;
+  final bool alert;
+  final VoidCallback onTap;
+
+  const _ScanRow({
+    required this.result,
+    required this.status,
+    required this.alert,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 46,
+              height: 46,
+              child: ScanPhoto(result: result, radius: 4, numbers: false),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'PEMINDAIAN CEPAT',
-                    style: sans(8.5, w: FontWeight.w600, color: Colors.white70, ls: 1.6),
+                    formatDateShort(result.date).toUpperCase(),
+                    style: mono(7.5, color: C.muted, ls: 0.5),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 3),
                   Text(
-                    'Temukan jamur\nsebelum menyebar',
-                    style: sans(24, w: FontWeight.w600, color: C.onDark, height: 1.08, ls: -0.7),
-                  ),
-                  const SizedBox(height: 15),
-                  Row(
-                    children: [
-                      HeroButton(
-                        label: 'Kamera',
-                        icon: Icons.photo_camera_outlined,
-                        filled: true,
-                        onTap: onScan,
-                      ),
-                      const SizedBox(width: 9),
-                      HeroButton(
-                        label: 'Galeri',
-                        icon: Icons.image_outlined,
-                        onTap: onGallery,
-                      ),
-                    ],
+                    result.headline,
+                    style: sans(12, w: FontWeight.w600, ls: -0.2),
                   ),
                 ],
               ),
             ),
+            StatusChip(status, alert: alert),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded, size: 17, color: C.muted),
           ],
         ),
       ),
@@ -200,130 +321,27 @@ class _HeroCard extends StatelessWidget {
   }
 }
 
-class _StatsRow extends StatelessWidget {
-  const _StatsRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        children: [
-          const Expanded(child: _Stat('12', 'Pemindaian')),
-          Container(width: 1, color: C.line),
-          const Expanded(child: _Stat('38', 'Area')),
-          Container(width: 1, color: C.line),
-          const Expanded(child: _Stat('3', 'Dinding')),
-        ],
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  final String value;
-  final String label;
-  const _Stat(this.value, this.label);
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value, style: sans(25, w: FontWeight.w600, ls: -0.8)),
-        const SizedBox(height: 3),
-        Text(label, style: sans(9.5, color: C.muted, ls: 0.2)),
-      ],
-    );
-  }
-}
-
-class _LastScanCard extends StatelessWidget {
-  final VoidCallback onTap;
-  const _LastScanCard({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: C.card,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(11),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: C.line),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 84,
-                height: 84,
-                child: ScanPhoto(result: demoMain, radius: 10, numbers: false),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'DINDING · ${formatDate(demoMain.date)}',
-                      style: sans(8.5, w: FontWeight.w600, color: C.muted, ls: 1.1),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      demoMain.headline,
-                      style: sans(14.5, w: FontWeight.w600, ls: -0.3),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Keyakinan ${(demoMain.confidence * 100).round()}%  ·  ${demoMain.ms} ms',
-                      style: sans(10.5, color: C.muted),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_forward_rounded, size: 17, color: C.muted),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TipRow extends StatelessWidget {
+class _GuideRow extends StatelessWidget {
   final (String, String, String) tip;
-  const _TipRow({required this.tip});
+
+  const _GuideRow({required this.tip});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: C.line)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 30,
-            child: Text(
-              tip.$1,
-              style: sans(9.5, w: FontWeight.w600, color: C.muted, ls: 0.8),
-            ),
-          ),
+          Text(tip.$1, style: mono(8.5, w: FontWeight.w600, color: C.pine)),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tip.$2, style: sans(13, w: FontWeight.w600)),
-                const SizedBox(height: 3),
-                Text(
-                  tip.$3,
-                  style: sans(11.5, color: C.muted, height: 1.5),
-                ),
+                Text(tip.$2, style: sans(11.5, w: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(tip.$3, style: sans(10, color: C.muted, height: 1.45)),
               ],
             ),
           ),

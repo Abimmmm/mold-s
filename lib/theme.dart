@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 
-/// Monochrome editorial palette. One accent only: the photographs.
+/// Warm field-sheet palette.
+/// Pine = action, clay = finding. Nothing else carries meaning.
 class C {
-  static const bg = Color(0xFFF4F1E9);
-  static const ink = Color(0xFF0E0E0D);
-  static const muted = Color(0xFF77746B);
-  static const line = Color(0xFFDCD6C8);
-  static const card = Color(0xFFFFFFFF);
-  static const soft = Color(0xFFEAE6DC);
-  static const dark = Color(0xFF0B0B0A);
-  static const onDark = Color(0xFFF4F1E9);
+  static const bg = Color(0xFFF2EEE4);
+  static const card = Color(0xFFFBF8F0);
+  static const ink = Color(0xFF1F2721);
+  static const muted = Color(0xFF6F7168);
+  static const line = Color(0xFFD4CCBC);
+  static const lineSoft = Color(0xFFE7E0D2);
+  static const pine = Color(0xFF2C5545);
+  static const pineDark = Color(0xFF1F3D32);
+  static const onPine = Color(0xFFF7F3E9);
+  static const clay = Color(0xFFB4472F);
+  static const claySoft = Color(0xFFF3E4DE);
+  static const sand = Color(0xFFE6DDCD);
+  static const dark = Color(0xFF18211C);
 }
 
 ThemeData buildTheme() {
@@ -17,9 +23,9 @@ ThemeData buildTheme() {
     useMaterial3: true,
     fontFamily: 'Inter',
     colorScheme: ColorScheme.fromSeed(
-      seedColor: C.ink,
+      seedColor: C.pine,
       brightness: Brightness.light,
-    ).copyWith(primary: C.ink, surface: C.bg, onSurface: C.ink),
+    ).copyWith(primary: C.pine, surface: C.bg, onSurface: C.ink),
   );
   return base.copyWith(
     scaffoldBackgroundColor: C.bg,
@@ -28,17 +34,16 @@ ThemeData buildTheme() {
       foregroundColor: C.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: false,
     ),
     dividerColor: C.line,
-    splashColor: Colors.black.withValues(alpha: 0.04),
-    highlightColor: Colors.black.withValues(alpha: 0.03),
+    splashColor: C.pine.withValues(alpha: 0.06),
+    highlightColor: C.pine.withValues(alpha: 0.04),
     snackBarTheme: const SnackBarThemeData(
       backgroundColor: C.ink,
       contentTextStyle: TextStyle(
         fontFamily: 'Inter',
         fontSize: 13,
-        color: C.onDark,
+        color: C.onPine,
       ),
       behavior: SnackBarBehavior.floating,
     ),
@@ -63,18 +68,20 @@ TextStyle sans(
   );
 }
 
-TextStyle serif(
+TextStyle mono(
   double size, {
-  Color color = C.ink,
-  double height = 1.0,
+  FontWeight w = FontWeight.w400,
+  Color color = C.muted,
+  double ls = 0.3,
+  double? height,
 }) {
   return TextStyle(
-    fontFamily: 'InstrumentSerif',
-    fontStyle: FontStyle.italic,
+    fontFamily: 'PlexMono',
     fontSize: size,
+    fontWeight: w,
     color: color,
+    letterSpacing: ls,
     height: height,
-    letterSpacing: -0.2,
   );
 }
 
@@ -87,7 +94,7 @@ String formatDate(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')} ${_months[d.month - 1].toUpperCase()} ${d.year}';
 
 String formatDateShort(DateTime d) =>
-    '${d.day.toString().padLeft(2, '0')} ${_months[d.month - 1]}, '
+    '${d.day.toString().padLeft(2, '0')} ${_months[d.month - 1]} · '
     '${d.hour.toString().padLeft(2, '0')}.${d.minute.toString().padLeft(2, '0')}';
 
 String pct(double value, [int digits = 1]) =>

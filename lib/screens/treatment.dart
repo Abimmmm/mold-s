@@ -25,33 +25,25 @@ class TreatmentScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 2, 22, 36),
+          padding: const EdgeInsets.fromLTRB(18, 2, 18, 30),
           children: [
-            PageHeader(
-              title: 'Tindakan',
-              onBack: () => _back(context),
-            ),
-            const SizedBox(height: 18),
+            AppHeader(title: 'Tindakan', onBack: () => _back(context)),
+            const SizedBox(height: 16),
             Text(
-              'PANDUAN',
-              style: sans(9, w: FontWeight.w600, color: C.muted, ls: 1.6),
+              'PROTOKOL · 03 LANGKAH',
+              style: mono(8, w: FontWeight.w600, color: C.clay, ls: 1),
             ),
-            const SizedBox(height: 10),
-            Text.rich(
-              TextSpan(
-                style: sans(32, w: FontWeight.w600, height: 1.05, ls: -1.2),
-                children: [
-                  const TextSpan(text: 'Tiga langkah\nuntuk '),
-                  TextSpan(text: 'dinding ini.', style: serif(36, height: 0.95)),
-                ],
-              ),
+            const SizedBox(height: 8),
+            Text(
+              'Tangani area ini.',
+              style: sans(27, w: FontWeight.w600, ls: -1),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 7),
             Text(
               'Urutannya penting: bersihkan dulu, keringkan sumbernya, baru pantau hasilnya.',
-              style: sans(12.5, color: C.muted, height: 1.55),
+              style: sans(11.5, color: C.muted, height: 1.55),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 22),
             const _Step(
               number: '01',
               title: 'Bersihkan',
@@ -71,32 +63,47 @@ class TreatmentScreen extends StatelessWidget {
                   'Foto ulang area yang sama setelah 7 hari. Bila bercak meluas atau muncul lagi, panggil ahli bangunan.',
               last: true,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             Container(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: C.card,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: C.line),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 16, color: C.muted),
-                  const SizedBox(width: 10),
+                  const Icon(Icons.info_outline_rounded, size: 15, color: C.clay),
+                  const SizedBox(width: 9),
                   Expanded(
                     child: Text(
                       'Aplikasi ini alat bantu. Untuk area luas, berulang, atau di dekat instalasi listrik, gunakan jasa pemeriksa bangunan.',
-                      style: sans(10.5, color: C.muted, height: 1.55),
+                      style: sans(10, color: C.muted, height: 1.55),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 22),
-            PillButton(
-              label: 'Kembali ke hasil',
-              onTap: () => Navigator.of(context).maybePop(),
+            const SizedBox(height: 18),
+            ActionButton(
+              label: 'Tandai sudah dipantau',
+              icon: Icons.check_rounded,
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Ditandai untuk pemantauan 7 hari')),
+                );
+              },
+            ),
+            const SizedBox(height: 4),
+            Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text(
+                  'Kembali ke laporan',
+                  style: mono(9.5, w: FontWeight.w500, color: C.muted),
+                ),
+              ),
             ),
           ],
         ),
@@ -120,34 +127,46 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        border: Border(
-          top: const BorderSide(color: C.line),
-          bottom: last
-              ? const BorderSide(color: C.line)
-              : BorderSide.none,
-        ),
-      ),
+    return IntrinsicHeight(
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 34,
-            child: Text(
-              number,
-              style: sans(9.5, w: FontWeight.w600, color: C.muted, ls: 0.7),
+            width: 26,
+            child: Column(
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: C.pine, width: 1.2),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                  child: Text(
+                    number,
+                    style: mono(7.5, w: FontWeight.w600, color: C.pine),
+                  ),
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(width: 1, color: C.line),
+                  ),
+              ],
             ),
           ),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: sans(15.5, w: FontWeight.w600, ls: -0.3)),
-                const SizedBox(height: 5),
-                Text(body, style: sans(11.5, color: C.muted, height: 1.55)),
-              ],
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: sans(14, w: FontWeight.w600, ls: -0.3)),
+                  const SizedBox(height: 4),
+                  Text(body, style: sans(10.5, color: C.muted, height: 1.55)),
+                ],
+              ),
             ),
           ),
         ],

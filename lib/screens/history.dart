@@ -55,30 +55,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
               2 => all.where((e) => e.count == 0).toList(),
               _ => all,
             };
-            final withFindings = all.where((e) => e.count > 0).length;
-            final clean = all.length - withFindings;
+            final findings = all.where((e) => e.count > 0).length;
+            final clean = all.length - findings;
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(22, 2, 22, 28),
+              padding: const EdgeInsets.fromLTRB(18, 2, 18, 24),
               children: [
-                PageHeader(
-                  title: 'Riwayat',
-                  onBack: () => _back(context),
+                AppHeader(title: 'Laporan', onBack: () => _back(context)),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Text('Berkas', style: sans(26, w: FontWeight.w600, ls: -0.9)),
+                    const Spacer(),
+                    Text(
+                      '${all.length} BERKAS',
+                      style: mono(8.5, w: FontWeight.w500, color: C.muted, ls: 0.7),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
-                Text.rich(
-                  TextSpan(
-                    style: sans(32, w: FontWeight.w600, height: 1.02, ls: -1.2),
-                    children: [
-                      const TextSpan(text: 'Riwayat\n'),
-                      TextSpan(
-                        text: 'pemeriksaan.',
-                        style: serif(36, height: 0.95),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
                 Row(
                   children: [
                     ChipSmall(
@@ -86,13 +81,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       active: _filter == 0,
                       onTap: () => setState(() => _filter = 0),
                     ),
-                    const SizedBox(width: 7),
+                    const SizedBox(width: 6),
                     ChipSmall(
-                      label: 'Ada temuan $withFindings',
+                      label: 'Temuan $findings',
                       active: _filter == 1,
                       onTap: () => setState(() => _filter = 1),
                     ),
-                    const SizedBox(width: 7),
+                    const SizedBox(width: 6),
                     ChipSmall(
                       label: 'Bersih $clean',
                       active: _filter == 2,
@@ -100,38 +95,79 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                if (items.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: Text(
-                      'Belum ada pemeriksaan pada filter ini.',
-                      style: sans(12, color: C.muted),
-                    ),
-                  )
-                else
-                  for (final item in items) ...[
-                    _HistoryCard(
-                      result: item,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ResultScreen(result: item),
+                const SizedBox(height: 14),
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: C.line),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+                        decoration: const BoxDecoration(
+                          color: C.sand,
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(7)),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text('TANGGAL', style: mono(7.5, w: FontWeight.w600))),
+                            SizedBox(
+                              width: 42,
+                              child: Text(
+                                'AREA',
+                                textAlign: TextAlign.center,
+                                style: mono(7.5, w: FontWeight.w600),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            SizedBox(
+                              width: 86,
+                              child: Text(
+                                'STATUS',
+                                textAlign: TextAlign.right,
+                                style: mono(7.5, w: FontWeight.w600),
+                              ),
+                            ),
+                            const SizedBox(width: 18),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                const SizedBox(height: 8),
+                      if (items.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 28),
+                          child: Text(
+                            'Belum ada laporan pada filter ini.',
+                            style: sans(11.5, color: C.muted),
+                          ),
+                        )
+                      else
+                        for (var i = 0; i < items.length; i++) ...[
+                          _ReportRow(
+                            result: items[i],
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ResultScreen(result: items[i]),
+                              ),
+                            ),
+                          ),
+                          if (i < items.length - 1)
+                            const Divider(height: 1, color: C.lineSoft),
+                        ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Text(
-                  'Riwayat pada prototipe ini disimpan selama aplikasi berjalan.',
-                  style: sans(10, color: C.muted, height: 1.5),
+                  'Prototipe: laporan disimpan selama aplikasi berjalan.',
+                  style: sans(9.5, color: C.muted, height: 1.45),
                 ),
               ],
             );
           },
         ),
       ),
-      bottomNavigationBar: MoldBottomNav(
+      bottomNavigationBar: BottomNav(
         index: 2,
         onHome: () => _home(context),
         onScan: () => _scan(context),
@@ -141,58 +177,66 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
-class _HistoryCard extends StatelessWidget {
+class _ReportRow extends StatelessWidget {
   final ScanResult result;
   final VoidCallback onTap;
 
-  const _HistoryCard({required this.result, required this.onTap});
+  const _ReportRow({required this.result, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: C.card,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: C.line),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 78,
-                height: 78,
-                child: ScanPhoto(result: result, radius: 10, numbers: false),
+    final alert = result.count > 0;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 38,
+              height: 38,
+              child: ScanPhoto(result: result, radius: 3, numbers: false),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    formatDate(result.date),
+                    style: mono(7.5, w: FontWeight.w500, color: C.muted, ls: 0.4),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    result.headline,
+                    style: sans(11, w: FontWeight.w600, ls: -0.1),
+                  ),
+                ],
               ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'DINDING · ${formatDate(result.date)}',
-                      style: sans(8, w: FontWeight.w600, color: C.muted, ls: 1.1),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      result.headline,
-                      style: sans(13.5, w: FontWeight.w600, ls: -0.3),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${(result.confidence * 100).round()}% keyakinan  ·  ${pct(result.areaPct)}% luas',
-                      style: sans(10, color: C.muted),
-                    ),
-                  ],
+            ),
+            SizedBox(
+              width: 42,
+              child: Text(
+                '${result.count}',
+                textAlign: TextAlign.center,
+                style: mono(11, w: FontWeight.w600, color: alert ? C.clay : C.muted),
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 86,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: StatusChip(
+                  alert ? 'PERIKSA' : 'BERSIH',
+                  alert: alert,
+                  empty: !alert,
                 ),
               ),
-              const Icon(Icons.arrow_forward_rounded, size: 16, color: C.muted),
-            ],
-          ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded, size: 16, color: C.muted),
+          ],
         ),
       ),
     );
