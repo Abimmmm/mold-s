@@ -1,0 +1,3 @@
+pillow>=10
+# opsional — hanya bila memakai bobot YOLO di server/weights/best.pt
+# ultralytics>=8.2
